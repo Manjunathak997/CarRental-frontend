@@ -1,20 +1,42 @@
 import React, { useEffect, useState } from 'react';
 import Title from '../../components/owner/Title';
 import { dummyMyBookingsData } from '../../assets/assets';
+import { useAppContext } from '../../context/AppContext';
+import toast from 'react-hot-toast';
 
 const ManageBookings = () => {
 
-  const currency = import.meta.env.VITE_CURRENCY;
+  const { currency, axios } = useAppContext();
 
   const [bookings, setBookings] = useState([])
 
   const fetchOwnerBookings = async ()=>{
-      setBookings(dummyMyBookingsData);
-  };
+    try {
+      const { data } = await axios.get('/api/bookings/owner');
+      data.success ? setBookings(data.bookings) : toast.error(data.message);
+    } catch (error) {
+      toast.error(error.message);
+    }
+  }
+
+  const changeBookingStatus = async (bookingId, status)=>{
+    try {
+      const { data } = await axios.post('/api/bookings/change-status', {bookingId, status});
+      if(data.success){
+        toast.success(data.message);
+        fetchOwnerBookings();
+      }else{
+        toast.error(data.message);
+      }
+      
+    } catch (error) {
+      toast.error(error.message);
+    }
+  }
 
   useEffect(()=>{
-    fetchOwnerBookings();
-  },[]);
+    fetchOwnerBookings()
+  },[])
 
   return (
     <div className='px-4 pt-10 md:px-10 w-full'>

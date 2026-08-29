@@ -2,8 +2,17 @@ import React, { useEffect } from 'react';
 import NavbarOwner from '../../components/owner/NavbarOwner';
 import Sidebar from '../../components/owner/Sidebar';
 import { Outlet } from 'react-router-dom';
+import { useAppContext } from '../../context/AppContext';
 
 const Layout = () => {
+
+  const {isOwner, isLoading, navigate} = useAppContext();
+
+  useEffect(()=>{
+    if(!isLoading && !isOwner){
+      navigate('/');
+    }
+  },[isOwner, isLoading]);
 
   return (
     <div className='flex flex-col'>
@@ -15,4 +24,5 @@ const Layout = () => {
     </div>
   )
 }
-export default Layout
+
+export default Layout;

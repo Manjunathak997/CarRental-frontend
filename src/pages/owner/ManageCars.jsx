@@ -1,20 +1,64 @@
 import React, { useEffect, useState } from 'react';
-import { assets} from '../../assets/assets';
-import { dummyCarData } from '../../assets/assets';
+import { assets } from '../../assets/assets';
 import Title from '../../components/owner/Title';
+import toast from 'react-hot-toast';
+import { useAppContext } from '../../context/AppContext';
 
 const ManageCars = () => {
 
-  const currency = import.meta.env.VITE_CURRENCY;
+  const {isOwner, axios, currency} = useAppContext();
+
   const [cars, setCars] = useState([]);
 
   const fetchOwnerCars = async ()=>{
-    setCars(dummyCarData);
+    try {
+      const {data} = await axios.get('/api/owner/cars');
+      if(data.success){
+        setCars(data.cars);
+      }else{
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  }
+
+  const toggleAvailability = async (carId)=>{
+    try {
+      const {data} = await axios.post('/api/owner/toggle-car', {carId});
+      if(data.success){
+        toast.success(data.message);
+        fetchOwnerCars();
+      }else{
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  }
+
+  const deleteCar = async (carId)=>{
+    try {
+
+      const confirm = window.confirm('Are you sure you want to delete this car?');
+
+      if(!confirm) return null
+
+      const {data} = await axios.post('/api/owner/delete-car', {carId});
+      if(data.success){
+        toast.success(data.message);
+        fetchOwnerCars();
+      }else{
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
   }
 
   useEffect(()=>{
-    fetchOwnerCars();
-  },[]);
+    isOwner && fetchOwnerCars();
+  },[isOwner]);
 
   return (
     <div className='px-4 pt-10 md:px-10 w-full'>
